@@ -12,7 +12,22 @@ import { FichaProduto } from '../pages/cadastros/produtos/FichaProduto';
 import { Usuarios } from '../pages/cadastros/usuarios/Usuarios';
 import { FichaUsuario } from '../pages/cadastros/usuarios/FichaUsuario';
 import { Estoque } from '../pages/estoque/Estoque';
+import { Grupos } from '../pages/estoque/grupos/Grupos';
+import { FichaGrupo } from '../pages/estoque/grupos/FichaGrupo';
+import { LancamentoEstoque } from '../pages/estoque/movimentos/LancamentoEstoque';
+import { EntradaNota } from '../pages/estoque/movimentos/EntradaNota';
+import { EntradaNotaForm } from '../pages/estoque/movimentos/EntradaNotaForm';
+import { ManifestoDestinatario } from '../pages/estoque/manifesto/ManifestoDestinatario';
 import { Financeiro } from '../pages/financeiro/Financeiro';
+import { ContasReceber } from '../pages/financeiro/receber/ContasReceber';
+import { ContaReceberForm } from '../pages/financeiro/receber/ContaReceberForm';
+import { ConferenciaCaixa } from '../pages/financeiro/conferencia/ConferenciaCaixa';
+import { Pdv } from '../pages/fiscal/pdv/Pdv';
+import { Orcamentos } from '../pages/fiscal/orcamentos/Orcamentos';
+import { OrcamentoForm } from '../pages/fiscal/orcamentos/OrcamentoForm';
+import { ListagemVendas } from '../pages/fiscal/vendas/ListagemVendas';
+import { Nfe } from '../pages/fiscal/nfe/Nfe';
+import { NfeForm } from '../pages/fiscal/nfe/NfeForm';
 import { Fiscal } from '../pages/fiscal/Fiscal';
 import { Relatorios } from '../pages/relatorios/Relatorios';
 import { Configuracoes } from '../pages/configuracoes/Configuracoes';
@@ -32,6 +47,8 @@ const RedirecionarProduto = () => {
 export const AppRoutes = () => {
   return (
     <Routes>
+      {/* PDV fica fora do AppShell: tela cheia, sem o menu do sistema */}
+      <Route path="fiscal/pdv" element={<Pdv />} />
       <Route path="/" element={<AppShell />}>
         <Route index element={<Dashboard />} />
           
@@ -82,83 +99,21 @@ export const AppRoutes = () => {
           
           {/* Estoque */}
           <Route path="estoque" element={<Estoque />} />
-          <Route 
-            path="estoque/entradas" 
-            element={<Placeholder title="Entradas" description="Registro de entradas no estoque" backPath="/estoque" />} 
-          />
-          <Route 
-            path="estoque/saidas" 
-            element={<Placeholder title="Saídas" description="Registro de saídas do estoque" backPath="/estoque" />} 
-          />
-          <Route 
-            path="estoque/transferencias" 
-            element={<Placeholder title="Transferências" description="Transferência entre depósitos" backPath="/estoque" />} 
-          />
-          <Route 
-            path="estoque/atual" 
-            element={<Placeholder title="Estoque atual" description="Consulta de estoque disponível" backPath="/estoque" />} 
-          />
-          <Route 
-            path="estoque/movimentacoes" 
-            element={<Placeholder title="Movimentações" description="Histórico de movimentações" backPath="/estoque" />} 
-          />
-          <Route 
-            path="estoque/historico" 
-            element={<Placeholder title="Histórico" description="Histórico completo de estoque" backPath="/estoque" />} 
-          />
-          <Route 
-            path="estoque/inventario" 
-            element={<Placeholder title="Inventário" description="Contagem e inventário de estoque" backPath="/estoque" />} 
-          />
-          <Route 
-            path="estoque/lotes" 
-            element={<Placeholder title="Lotes" description="Gerenciamento de lotes" backPath="/estoque" />} 
-          />
-          <Route 
-            path="estoque/ajustes" 
-            element={<Placeholder title="Ajustes" description="Ajustes de estoque" backPath="/estoque" />} 
-          />
+          {/* key: o mesmo componente em rotas diferentes precisa remontar para limpar o formulário */}
+          <Route path="estoque/entradas" element={<EntradaNota />} />
+          <Route path="estoque/entradas/nova" element={<EntradaNotaForm />} />
+          <Route path="estoque/ajustes" element={<LancamentoEstoque key="AJUSTE" tipo="AJUSTE" />} />
+          <Route path="estoque/manifesto" element={<ManifestoDestinatario />} />
           <Route path="estoque/produtos" element={<Produtos />} />
           <Route path="estoque/produtos/:produtoId" element={<FichaProduto />} />
-          <Route 
-            path="estoque/categorias" 
-            element={<Placeholder title="Categorias" description="Gerenciamento de categorias" backPath="/estoque" />} 
-          />
-          <Route 
-            path="estoque/marcas" 
-            element={<Placeholder title="Marcas" description="Gerenciamento de marcas" backPath="/estoque" />} 
-          />
+          <Route path="estoque/grupos" element={<Grupos />} />
+          <Route path="estoque/grupos/:grupoId" element={<FichaGrupo />} />
           
           {/* Financeiro */}
           <Route path="financeiro" element={<Financeiro />} />
-          <Route 
-            path="financeiro/visao-geral" 
-            element={<Placeholder title="Visão geral" description="Panorama financeiro" backPath="/financeiro" />} 
-          />
-          <Route 
-            path="financeiro/contas-a-pagar" 
-            element={<Placeholder title="Contas a pagar" description="Gerenciamento de contas a pagar" backPath="/financeiro" />} 
-          />
-          <Route 
-            path="financeiro/contas-a-receber" 
-            element={<Placeholder title="Contas a receber" description="Gerenciamento de contas a receber" backPath="/financeiro" />} 
-          />
-          <Route 
-            path="financeiro/fluxo-de-caixa" 
-            element={<Placeholder title="Fluxo de caixa" description="Controle de fluxo de caixa" backPath="/financeiro" />} 
-          />
-          <Route 
-            path="financeiro/caixas" 
-            element={<Placeholder title="Caixas" description="Gerenciamento de caixas" backPath="/financeiro" />} 
-          />
-          <Route 
-            path="financeiro/bancos" 
-            element={<Placeholder title="Bancos" description="Gerenciamento bancário" backPath="/financeiro" />} 
-          />
-          <Route 
-            path="financeiro/conciliacao" 
-            element={<Placeholder title="Conciliação" description="Conciliação bancária" backPath="/financeiro" />} 
-          />
+          <Route path="financeiro/contas-a-receber" element={<ContasReceber />} />
+          <Route path="financeiro/contas-a-receber/:contaId" element={<ContaReceberForm />} />
+          <Route path="financeiro/conferencia-de-caixa" element={<ConferenciaCaixa />} />
           
           {/* Fiscal */}
           <Route path="fiscal" element={<Fiscal />} />
@@ -168,8 +123,9 @@ export const AppRoutes = () => {
           />
           <Route 
             path="fiscal/nfe" 
-            element={<Placeholder title="NF-e" description="Nota Fiscal Eletrônica" backPath="/fiscal" />} 
+            element={<Nfe />}
           />
+          <Route path="fiscal/nfe/:nfeId" element={<NfeForm />} />
           <Route 
             path="fiscal/nfce" 
             element={<Placeholder title="NFC-e" description="Nota Fiscal de Consumidor Eletrônica" backPath="/fiscal" />} 
@@ -184,11 +140,7 @@ export const AppRoutes = () => {
           />
           <Route 
             path="fiscal/vendas" 
-            element={<Placeholder title="Vendas" description="Gerenciamento de vendas" backPath="/fiscal" />} 
-          />
-          <Route 
-            path="fiscal/pdv" 
-            element={<Placeholder title="PDV" description="Ponto de vendas" backPath="/fiscal" />} 
+            element={<ListagemVendas />} 
           />
           <Route 
             path="fiscal/comissoes" 
@@ -196,8 +148,9 @@ export const AppRoutes = () => {
           />
           <Route 
             path="fiscal/orcamentos" 
-            element={<Placeholder title="Orçamentos" description="Gerenciamento de orçamentos" backPath="/fiscal" />} 
+            element={<Orcamentos />}
           />
+          <Route path="fiscal/orcamentos/:orcamentoId" element={<OrcamentoForm />} />
           <Route 
             path="fiscal/pedidos" 
             element={<Placeholder title="Pedidos" description="Gerenciamento de pedidos" backPath="/fiscal" />} 

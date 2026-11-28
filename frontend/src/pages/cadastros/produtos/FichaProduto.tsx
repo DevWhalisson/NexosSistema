@@ -1,3 +1,4 @@
+import { listarGrupos } from '../../../services/grupoStorage';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -21,7 +22,6 @@ import {
   CAMBIOS_VEICULO,
   COMBUSTIVEIS_VEICULO,
   CONDICOES_VEICULO,
-  GRUPOS_PRODUTO,
   MARCAS_PRODUTO,
   SITUACOES_VEICULO,
   UNIDADES_MEDIDA,
@@ -236,6 +236,7 @@ const CampoToggle: React.FC<CampoToggleProps> = ({ label, descricao, ativo, desa
 );
 
 export const FichaProduto: React.FC = () => {
+  const grupos = useMemo(() => listarGrupos(), []);
   const { produtoId } = useParams<{ produtoId: string }>();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -518,7 +519,7 @@ export const FichaProduto: React.FC = () => {
                         <div className="fp-grid fp-grid-3">
                           <CampoTexto id="fp-codigo" label="ID / Código" value={form.codigo} readOnly onChange={() => undefined} />
                           <CampoTexto id="fp-descricao" label="Descrição do produto" value={form.descricao} obrigatorio placeholder="Descrição comercial" maxLength={LIMITE_DESCRICAO} erro={mostrarErro('descricao') ? erros.descricao : undefined} className="fp-field-descricao" readOnly={somenteLeitura} onChange={(v) => atualizarCampo('descricao', v)} onBlur={() => marcarTocado('descricao')} autoFocus={isNew} />
-                          <CampoSelecao id="fp-grupo" label="Grupo" value={form.grupo} opcoes={GRUPOS_PRODUTO} disabled={somenteLeitura} onChange={(v) => { atualizarCampo('grupo', v); }} />
+                          <CampoSelecao id="fp-grupo" label="Grupo" value={form.grupo} opcoes={grupos} disabled={somenteLeitura} onChange={(v) => { atualizarCampo('grupo', v); }} />
                         </div>
                         {!form.ativo && (
                           <div className="fp-grid fp-grid-2" style={{ marginTop: 12 }}>

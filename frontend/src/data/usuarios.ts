@@ -51,12 +51,10 @@ const permissoesOperacionais = (): PermissoesModulo =>
     },
     estoque: {
       produtos: ['visualizar', 'incluir', 'editar'],
-      categorias: ['visualizar'],
-      marcas: ['visualizar'],
+      grupos: ['visualizar'],
       entradas: ['visualizar', 'incluir'],
       saidas: ['visualizar', 'incluir'],
-      'estoque-atual': ['visualizar'],
-      movimentacoes: ['visualizar'],
+      manifesto: ['visualizar'],
     },
     fiscal: {
       vendas: ['visualizar', 'incluir', 'editar'],

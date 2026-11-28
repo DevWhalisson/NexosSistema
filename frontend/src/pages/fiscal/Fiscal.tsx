@@ -28,17 +28,18 @@ export const Fiscal: React.FC = () => {
       <ModuleSection title="Vendas e Notas Fiscais">
         <ModuleCard 
           icon={<ShoppingBag size={22} />} 
-          title="Vendas" 
+          title="Listagem de vendas"
           path="/fiscal/vendas" 
         />
         <ModuleCard 
           icon={<Monitor size={22} />} 
           title="PDV" 
-          path="/fiscal/pdv" 
+          path="/fiscal/pdv"
+          novaGuia
         />
         <ModuleCard 
           icon={<FileCheck size={22} />} 
-          title="NF-e" 
+          title="Emissão de NF-e"
           path="/fiscal/nfe" 
         />
       </ModuleSection>

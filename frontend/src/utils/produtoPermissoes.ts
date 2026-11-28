@@ -1,4 +1,4 @@
-import type { AcaoPermissao, Usuario } from '../types';
+import type { AcaoPermissao, ModuloPermissao, Usuario } from '../types';
 import { listarUsuarios } from '../services/usuarioStorage';
 
 /**
@@ -46,6 +46,18 @@ export const temPermissaoProduto = (
   if (usuario.status !== 'Ativo') return false;
   if (usuario.permissaoTotal) return true;
   return Boolean(usuario.permissoes.estoque?.produtos?.[acao]);
+};
+
+/** Permissão de um módulo da aba Estoque (entradas, saídas, ajustes, consultas). */
+export const temPermissaoEstoque = (
+  modulo: ModuloPermissao,
+  acao: AcaoPermissao,
+  usuario: Usuario | undefined = obterUsuarioAtual()
+): boolean => {
+  if (!usuario) return true;
+  if (usuario.status !== 'Ativo') return false;
+  if (usuario.permissaoTotal) return true;
+  return Boolean(usuario.permissoes.estoque?.[modulo]?.[acao]);
 };
 
 export const podeEditarPrecosProduto = (

@@ -38,7 +38,7 @@
 .fornecedores-header-icon {
   width: 48px;
   height: 48px;
-  background: rgba(20, 115, 230, 0.1);
+  background: var(--color-tint);
   border-radius: var(--radius-lg);
   display: flex;
   align-items: center;
@@ -116,7 +116,7 @@
 }
 
 .forn-indicator-icon.blue {
-  background: rgba(20, 115, 230, 0.1);
+  background: var(--color-tint);
   color: var(--color-secondary);
 }
 
@@ -255,7 +255,7 @@
 .forn-toolbar-btn.active {
   border-color: var(--color-secondary);
   color: var(--color-secondary);
-  background: rgba(20, 115, 230, 0.08);
+  background: rgba(235, 103, 44, 0.08);
 }
 
 /* Modal de colunas */
@@ -341,7 +341,7 @@
 }
 
 .forn-columns-row.dragging {
-  background: rgba(20, 115, 230, 0.14);
+  background: rgba(235, 103, 44, 0.14);
   outline: 2px dashed var(--color-secondary);
   outline-offset: -2px;
   box-shadow: var(--shadow-md);
@@ -351,7 +351,7 @@
 
 .forn-columns-row.drop-target {
   position: relative;
-  background: rgba(20, 115, 230, 0.1);
+  background: var(--color-tint);
   outline: 2px solid var(--color-secondary);
   outline-offset: -2px;
 }
@@ -365,7 +365,7 @@
   height: 3px;
   border-radius: 2px;
   background: var(--color-secondary);
-  box-shadow: 0 0 6px rgba(20, 115, 230, 0.5);
+  box-shadow: 0 0 6px rgba(235, 103, 44, 0.5);
 }
 
 .forn-columns-check {
@@ -585,7 +585,7 @@
 }
 
 .fornecedores-table tbody tr:hover {
-  background: rgba(20, 115, 230, 0.03);
+  background: rgba(235, 103, 44, 0.03);
 }
 
 .fornecedores-table tbody tr:last-child td {
@@ -658,7 +658,7 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: rgba(20, 115, 230, 0.1);
+  background: var(--color-tint);
   color: var(--color-secondary);
   display: flex;
   align-items: center;
@@ -720,7 +720,7 @@
 }
 
 .forn-tipo-badge.pf {
-  background: rgba(20, 115, 230, 0.1);
+  background: var(--color-tint);
   color: var(--color-secondary);
 }
 

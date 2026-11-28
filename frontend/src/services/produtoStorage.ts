@@ -13,7 +13,14 @@ import {
   precoVendaEfetivo,
   promocaoVigente,
 } from '../utils/produtoForm';
-import { obterUsuarioAtual, podeAjustarEstoqueProduto } from '../utils/produtoPermissoes';
+import {
+  obterUsuarioAtual,
+  podeAjustarEstoqueProduto,
+  temPermissaoEstoque,
+} from '../utils/produtoPermissoes';
+import type { ModuloPermissao } from '../types';
+import { movimentosLegiveis, registrarMovimento } from './movimentoEstoqueStorage';
+import type { TipoMovimento } from './movimentoEstoqueStorage';
 
 /**
  * Persistência provisória do Módulo de Produtos em `localStorage`.
@@ -803,29 +810,70 @@ export interface AjusteEstoque {
   usuario: string;
 }
 
-/** Ajuste de estoque por operação específica, com autorização e histórico. */
-export const ajustarEstoqueProduto = (
-  id: number,
-  quantidadeNova: number,
-  motivo: string
-): ResultadoArmazenamento => {
-  if (!podeAjustarEstoqueProduto()) {
-    return { success: false, error: 'Sem permissão para realizar ajustes de estoque.' };
+export interface DadosMovimentoEstoque {
+  produtoId: number;
+  tipo: TipoMovimento;
+  /** ENTRADA/SAIDA: quantidade movimentada (> 0). AJUSTE: saldo contado (>= 0). */
+  quantidade: number;
+  custoUnitario?: number;
+  documento?: string;
+  motivo?: string;
+}
+
+const ROTULO_HISTORICO: Record<TipoMovimento, string> = {
+  ENTRADA: 'Estoque (entrada)',
+  SAIDA: 'Estoque (saída)',
+  AJUSTE: 'Estoque (ajuste)',
+};
+
+/**
+ * Único ponto que altera o saldo de um produto: grava o produto e o movimento
+ * no kardex. Se o kardex falhar, o produto volta ao estado anterior.
+ * Entrada com custo recalcula o custo médio ponderado.
+ */
+const aplicarMovimento = (dados: DadosMovimentoEstoque): ResultadoArmazenamento => {
+  const { produtoId, tipo, quantidade } = dados;
+  const motivo = (dados.motivo ?? '').trim();
+  const custoUnitario = dados.custoUnitario ?? 0;
+
+  if (tipo === 'AJUSTE' ? !(quantidade >= 0) : !(quantidade > 0)) {
+    return {
+      success: false,
+      error: tipo === 'AJUSTE' ? 'A quantidade não pode ser negativa.' : 'Informe uma quantidade maior que zero.',
+    };
   }
-  if (!(quantidadeNova >= 0)) {
-    return { success: false, error: 'A quantidade não pode ser negativa.' };
-  }
-  if (!motivo.trim()) {
-    return { success: false, error: 'Informe o motivo do ajuste.' };
+  if (!(custoUnitario >= 0)) return { success: false, error: 'O custo unitário não pode ser negativo.' };
+  if (tipo !== 'ENTRADA' && !motivo) return { success: false, error: 'Informe o motivo.' };
+  if (!movimentosLegiveis()) {
+    return { success: false, error: 'O registro de movimentações está corrompido. Nada foi gravado.' };
   }
 
   const preparado = prepararEscrita();
   if (preparado.error) return { success: false, error: preparado.error };
   const estado = preparado.estado;
 
-  const existente = buscarProdutoPorId(id);
-  if (!existente) {
-    return { success: false, error: `Produto com ID ${id} não encontrado.` };
+  const existente = buscarProdutoPorId(produtoId);
+  if (!existente) return { success: false, error: `Produto com ID ${produtoId} não encontrado.` };
+  if (!existente.controlarEstoque) {
+    return { success: false, error: 'Este produto não controla estoque.' };
+  }
+
+  const saldoAnterior = existente.quantidade;
+  // toFixed(3): evita resíduo de ponto flutuante em quantidades fracionadas.
+  const saldoNovo = Number(
+    (tipo === 'ENTRADA' ? saldoAnterior + quantidade
+      : tipo === 'SAIDA' ? saldoAnterior - quantidade
+      : quantidade
+    ).toFixed(3)
+  );
+  if (saldoNovo < 0 && !existente.permitirEstoqueNegativo) {
+    return {
+      success: false,
+      error: `Saldo insuficiente: disponível ${formatarNumero(saldoAnterior, 3)} ${existente.unidadeMedida}.`,
+    };
+  }
+  if (saldoNovo === saldoAnterior) {
+    return { success: false, error: 'O saldo informado é igual ao saldo atual.' };
   }
 
   const usuario = obterUsuarioAtual()?.nome ?? 'Sistema';
@@ -835,21 +883,30 @@ export const ajustarEstoqueProduto = (
     id: historico.reduce((m, h) => Math.max(m, h.id), 0) + 1,
     data: agora,
     usuario,
-    campo: 'Estoque (ajuste)',
-    valorAnterior: formatarNumero(existente.quantidade, 3),
-    valorNovo: formatarNumero(quantidadeNova, 3),
-    motivo: motivo.trim(),
+    campo: ROTULO_HISTORICO[tipo],
+    valorAnterior: formatarNumero(saldoAnterior, 3),
+    valorNovo: formatarNumero(saldoNovo, 3),
+    ...(motivo ? { motivo } : {}),
   });
 
   const atualizado: Produto = {
     ...existente,
-    quantidade: quantidadeNova,
+    quantidade: saldoNovo,
     atualizadoEm: agora,
     atualizadoPor: usuario,
     historicoAlteracoes: historico,
   };
+  if (tipo === 'ENTRADA' && custoUnitario > 0) {
+    const base = Math.max(saldoAnterior, 0);
+    atualizado.custoMedio = Number(
+      ((base * existente.custoMedio + quantidade * custoUnitario) / (base + quantidade)).toFixed(4)
+    );
+    atualizado.ultimoCustoAquisicao = custoUnitario;
+    atualizado.dataUltimaCompra = agora.slice(0, 10);
+    atualizado.ultimaQuantidadeComprada = quantidade;
+  }
 
-  const indiceNoEstado = estado.registros.findIndex((registro) => registro.id === id);
+  const indiceNoEstado = estado.registros.findIndex((registro) => registro.id === produtoId);
   const novosRegistros =
     indiceNoEstado >= 0
       ? estado.registros.map((registro, i) => (i === indiceNoEstado ? atualizado : registro))
@@ -861,14 +918,59 @@ export const ajustarEstoqueProduto = (
   const gravacao = gravarRegistros(novosRegistros);
   if (!gravacao.success) return gravacao;
 
-  if (!confirmarGravacao(id, novosRegistros.length)) {
+  if (!confirmarGravacao(produtoId, novosRegistros.length)) {
     return {
       success: false,
       error: 'A gravação não pôde ser confirmada no armazenamento local.',
     };
   }
+
+  const movimento = registrarMovimento({
+    data: agora,
+    tipo,
+    produtoId,
+    quantidade: saldoNovo - saldoAnterior,
+    saldoAnterior,
+    saldoNovo,
+    custoUnitario,
+    documento: (dados.documento ?? '').trim(),
+    motivo,
+    usuario,
+  });
+  if (!movimento.success) {
+    // Desfaz o saldo para produto e kardex não divergirem.
+    gravarRegistros(estado.registros);
+    return movimento;
+  }
+
   notificarAlteracao();
   return { success: true };
+};
+
+const MODULO_POR_TIPO: Record<TipoMovimento, ModuloPermissao> = {
+  ENTRADA: 'entradas',
+  SAIDA: 'saidas',
+  AJUSTE: 'ajustes',
+};
+
+/** Lançamento de entrada, saída ou ajuste pelas telas do módulo Estoque. */
+export const movimentarEstoque = (dados: DadosMovimentoEstoque): ResultadoArmazenamento => {
+  if (!temPermissaoEstoque(MODULO_POR_TIPO[dados.tipo], 'incluir')) {
+    return { success: false, error: 'Sem permissão para este lançamento de estoque.' };
+  }
+  return aplicarMovimento(dados);
+};
+
+/** Ajuste de estoque pela ficha do produto (exige administrador). */
+export const ajustarEstoqueProduto = (
+  id: number,
+  quantidadeNova: number,
+  motivo: string
+): ResultadoArmazenamento => {
+  if (!podeAjustarEstoqueProduto()) {
+    return { success: false, error: 'Sem permissão para realizar ajustes de estoque.' };
+  }
+  return aplicarMovimento({ produtoId: id, tipo: 'AJUSTE', quantidade: quantidadeNova, motivo });
 };
 
 /** Relatório simples para listagem/integração com PDV. */

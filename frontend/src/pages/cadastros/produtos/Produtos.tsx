@@ -21,7 +21,8 @@ import {
   Copy,
 } from 'lucide-react';
 import type { Produto } from '../../../types';
-import { GRUPOS_PRODUTO, MARCAS_PRODUTO, TIPOS_PRODUTO, UNIDADES_MEDIDA } from '../../../data/produtos';
+import { listarGrupos } from '../../../services/grupoStorage';
+import { MARCAS_PRODUTO, TIPOS_PRODUTO, UNIDADES_MEDIDA } from '../../../data/produtos';
 import {
   alterarStatusProduto,
   assinarProdutos,
@@ -60,6 +61,7 @@ export const Produtos: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
 
   const [produtos, setProdutos] = useState<Produto[]>(() => listarProdutos());
+  const grupos = useMemo(() => listarGrupos(), []);
   const [estadoArmazenamento, setEstadoArmazenamento] = useState(() =>
     verificarArmazenamentoProdutos()
   );
@@ -95,7 +97,7 @@ export const Produtos: React.FC = () => {
   const filteredProdutos = useMemo(() => {
     const termo = searchTerm.trim().toLowerCase();
     const lista = produtos.filter((produto) => {
-      const grupo = descricaoOpcao(GRUPOS_PRODUTO, produto.grupo).toLowerCase();
+      const grupo = descricaoOpcao(grupos, produto.grupo).toLowerCase();
       const marca = descricaoOpcao(MARCAS_PRODUTO, produto.marca).toLowerCase();
       const fornecedor = (produto.fornecedorPreferencialNome ?? '').toLowerCase();
 
@@ -127,7 +129,7 @@ export const Produtos: React.FC = () => {
       if (ordenacao === 'preco') return precoVendaEfetivo(b) - precoVendaEfetivo(a);
       return a.descricao.localeCompare(b.descricao);
     });
-  }, [searchTerm, filterStatus, filterGrupo, filterTipo, filterMarca, filterEstoque, ordenacao, produtos]);
+  }, [searchTerm, filterStatus, filterGrupo, filterTipo, filterMarca, filterEstoque, ordenacao, produtos, grupos]);
 
   const totalPages = Math.ceil(filteredProdutos.length / ITEMS_PER_PAGE);
   const paginatedProdutos = filteredProdutos.slice(
@@ -296,7 +298,7 @@ export const Produtos: React.FC = () => {
         );
       case 'grupo':
         return produto.grupo ? (
-          <span className="prt-grupo">{descricaoOpcao(GRUPOS_PRODUTO, produto.grupo)}</span>
+          <span className="prt-grupo">{descricaoOpcao(grupos, produto.grupo)}</span>
         ) : (
           <span className="prt-vazio">—</span>
         );
@@ -523,7 +525,7 @@ export const Produtos: React.FC = () => {
             }}
           >
             <option value="todos">Todas as categorias</option>
-            {GRUPOS_PRODUTO.map((grupo) => (
+            {grupos.map((grupo) => (
               <option key={grupo.codigo} value={grupo.codigo}>
                 {grupo.descricao}
               </option>

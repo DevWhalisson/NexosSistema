@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { 
-  Bell, 
-  Headset, 
-  User, 
+  User,
   ChevronDown, 
   Box,
   Home, 
@@ -11,7 +9,9 @@ import {
   Package, 
   DollarSign, 
   FileText,
-  BarChart3
+  BarChart3,
+  Sun,
+  Moon
 } from 'lucide-react';
 import './Header.css';
 
@@ -32,6 +32,17 @@ const menuItems: MenuItem[] = [
 
 export const Header: React.FC = () => {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isDark, setIsDark] = useState(() => {
+    const t = document.documentElement.dataset.theme;
+    return t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+
+  const toggleTheme = () => {
+    const tema = isDark ? 'light' : 'dark';
+    document.documentElement.dataset.theme = tema;
+    try { localStorage.setItem('tema', tema); } catch { /* sem storage: vale só nesta sessão */ }
+    setIsDark(!isDark);
+  };
 
   return (
     <header className="header">
@@ -59,24 +70,15 @@ export const Header: React.FC = () => {
       </nav>
       
       <div className="header-right">
-        <NavLink
-          to="/suporte"
-          className={({ isActive }) => `icon-button ${isActive ? 'active' : ''}`}
-          title="Suporte"
-          aria-label="Suporte"
+        <button
+          type="button"
+          className="icon-button"
+          onClick={toggleTheme}
+          title={isDark ? 'Modo claro' : 'Modo escuro'}
+          aria-label={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
         >
-          <Headset size={18} />
-        </NavLink>
-
-        <NavLink
-          to="/notificacoes"
-          className={({ isActive }) => `icon-button ${isActive ? 'active' : ''}`}
-          title="Notificações"
-          aria-label="Notificações"
-        >
-          <Bell size={18} />
-          <span className="notification-badge">3</span>
-        </NavLink>
+          {isDark ? <Sun size={18} /> : <Moon size={18} />}
+        </button>
 
         <div className="header-divider" />
 

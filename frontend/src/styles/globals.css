@@ -1,30 +1,40 @@
+/* Paleta Cardoso (PDV): azul-marinho #253545 + laranja #EB672C; light-dark() segue o tema */
 :root {
-  /* Cores Principais */
-  --color-primary: #073563;
-  --color-primary-light: #0A4A8A;
-  --color-primary-dark: #052847;
-  --color-secondary: #1473E6;
-  --color-secondary-light: #4A90E8;
-  
+  color-scheme: light dark;
+
+  /* Cores Principais (secondary = destaque/botões, primary = hover/realce) */
+  --color-primary: light-dark(#B84A18, #F59366);
+  --color-primary-light: light-dark(#EB672C, #F59366);
+  --color-primary-dark: light-dark(#9B3E14, #EB672C);
+  --color-secondary: light-dark(#D95A20, #F07A45);
+  --color-secondary-light: light-dark(#EB672C, #F59366);
+  --color-tint: rgba(235, 103, 44, 0.12);
+
   /* Cores de Fundo */
-  --bg-main: #F5F7FB;
-  --bg-card: #FFFFFF;
-  --bg-sidebar: #073563;
-  --bg-header: #073563;
-  
+  --bg-main: light-dark(#f4f6f8, #0f161e);
+  --bg-card: light-dark(#ffffff, #18222d);
+  --bg-sidebar: #253545;
+  --bg-header: #253545;
+
   /* Cores de Texto */
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-muted: #64748B;
+  --text-primary: light-dark(#1d2935, #e9eef3);
+  --text-secondary: light-dark(#3f4d5b, #c3ced9);
+  --text-muted: light-dark(#5d6b79, #9aa8b6);
   --text-light: #FFFFFF;
-  --text-sidebar: #E2E8F0;
-  
+  --text-sidebar: #dfe6ee;
+  --text-warn: light-dark(#b45309, #fbbf24);
+
+  /* Gráficos */
+  --chart-line: light-dark(#D95A20, #F07A45);
+  --chart-grid: light-dark(#dfe4ea, #2a3644);
+  --chart-axis: light-dark(#5d6b79, #9aa8b6);
+
   /* Bordas e Sombras */
-  --border-color: #E2E8F0;
-  --border-light: #F1F5F9;
+  --border-color: light-dark(#dfe4ea, #2a3644);
+  --border-light: light-dark(#eef1f5, #212d3a);
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 12px 30px rgba(0, 0, 0, 0.2);
   
   /* Border Radius */
   --radius-sm: 4px;
@@ -49,6 +59,18 @@
   --breakpoint-tablet: 768px;
   --breakpoint-notebook: 1024px;
   --breakpoint-desktop: 1280px;
+}
+
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+h1, h2, h3 {
+  font-family: 'Nunito', 'Inter', sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 1px;
 }
 
 * {

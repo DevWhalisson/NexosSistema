@@ -1,0 +1,37 @@
+.orc-em-digitação { color: #1d4ed8; background: #dbeafe; }
+.orc-cancelada { color: #991b1b; background: #fee2e2; }
+
+.nfe-cabecalho { display: flex; justify-content: space-between; gap: var(--spacing-md); padding: var(--spacing-md) var(--spacing-lg); color: var(--text-primary); background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); }
+.nfe-secao { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); }
+.nfe-secao-topo { display: flex; align-items: center; gap: var(--spacing-md); width: 100%; padding: var(--spacing-md) var(--spacing-lg); text-align: left; color: var(--text-primary); }
+.nfe-secao-titulo { font-weight: 700; font-size: 16px; margin-right: auto; }
+.nfe-secao-resumo { font-weight: 600; color: var(--text-secondary); }
+.nfe-secao-seta { color: var(--text-muted); transition: transform 0.15s; }
+.nfe-secao.aberta .nfe-secao-titulo, .nfe-secao.aberta .nfe-secao-resumo { color: var(--color-secondary); }
+.nfe-secao.aberta .nfe-secao-seta { transform: rotate(180deg); }
+.nfe-secao-corpo { display: grid; gap: var(--spacing-md); padding: 0 var(--spacing-lg) var(--spacing-lg); }
+
+.nfe-grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--spacing-md); }
+.nfe-l2 { grid-column: span 2; }
+.nfe-grade input[readonly] { color: var(--text-muted); background: var(--border-light); }
+.nfe-total { padding: 10px var(--spacing-lg); text-align: right; font-size: 18px; font-weight: 700; color: #fff; background: var(--color-secondary); border-radius: var(--radius-lg); }
+.nfe-chave { flex: 1; min-width: 260px; }
+.nfe-btn-baixo { align-self: flex-end; }
+.nfe-docs { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.nfe-docs li { display: flex; align-items: center; justify-content: space-between; font-family: monospace; font-size: 13px; color: var(--text-primary); }
+.nfe-contador { justify-self: end; font-size: 12px; }
+.nfe-fim { justify-content: flex-end; }
+@media (max-width: 800px) { .nfe-grade { grid-template-columns: 1fr; } .nfe-l2 { grid-column: auto; } }
+.orc-finalizada { color: #166534; background: #dcfce7; }
+/* Camada que hospeda os modais do PDV por cima da tela; o próprio .pdv é tela cheia. */
+.nfe-modais { display: block; background: transparent; }
+.nfe-opcoes { display: grid; gap: var(--spacing-md); }
+.nfe-l4 { grid-column: 1 / -1; }
+.nfe-opcional { font-size: 12px; font-weight: 400; color: var(--text-muted); }
+.nfe-subtitulo { margin: 0; padding-bottom: 4px; font-size: 15px; font-weight: 700; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); }
+.nfe-total-nota { display: grid; align-content: center; justify-items: end; margin: 0; font-size: 13px; font-weight: 500; color: var(--text-muted); }
+.nfe-total-nota strong { font-size: 22px; color: var(--text-primary); }
+.nfe-add { align-items: flex-end; }
+.nfe-produto { flex: 1; min-width: 260px; }
+.nfe-pequeno { width: 140px; }
+.nfe-add .orc-busca { max-width: none; }

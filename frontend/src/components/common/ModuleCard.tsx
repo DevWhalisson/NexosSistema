@@ -7,13 +7,15 @@ interface ModuleCardProps {
   icon: React.ReactNode;
   title: string;
   path: string;
+  novaGuia?: boolean;
 }
 
-export const ModuleCard: React.FC<ModuleCardProps> = ({ icon, title, path }) => {
+export const ModuleCard: React.FC<ModuleCardProps> = ({ icon, title, path, novaGuia }) => {
   const navigate = useNavigate();
 
   const handleClick = () => {
-    navigate(path);
+    if (novaGuia) window.open(path, '_blank');
+    else navigate(path);
   };
 
   return (

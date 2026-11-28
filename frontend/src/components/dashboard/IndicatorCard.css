@@ -64,7 +64,7 @@
 }
 
 .indicator-icon.blue {
-  background: rgba(20, 115, 230, 0.1);
+  background: var(--color-tint);
   color: var(--color-secondary);
 }
 

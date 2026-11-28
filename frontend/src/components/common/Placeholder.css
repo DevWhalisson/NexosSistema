@@ -18,7 +18,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(49, 130, 206, 0.1);
+  background: var(--color-tint);
   color: var(--color-secondary);
   border-radius: 50%;
 }

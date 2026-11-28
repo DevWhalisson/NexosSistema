@@ -171,7 +171,7 @@
 }
 
 .fu-section-icon.blue {
-  background: rgba(20, 115, 230, 0.1);
+  background: var(--color-tint);
   color: var(--color-secondary);
 }
 
@@ -366,7 +366,7 @@
   border-radius: 20px;
   font-size: 12px;
   font-weight: 500;
-  background: rgba(20, 115, 230, 0.1);
+  background: var(--color-tint);
   color: var(--color-secondary);
 }
 

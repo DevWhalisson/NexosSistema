@@ -61,21 +61,21 @@ export const DailySalesChart: React.FC = () => {
           <AreaChart data={dailySalesData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#1473E6" stopOpacity={0.25} />
-                <stop offset="100%" stopColor="#1473E6" stopOpacity={0.02} />
+                <stop offset="0%" stopColor="var(--chart-line)" stopOpacity={0.25} />
+                <stop offset="100%" stopColor="var(--chart-line)" stopOpacity={0.02} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
             <XAxis 
               dataKey="date" 
-              stroke="#94A3B8"
+              stroke="var(--chart-axis)"
               fontSize={11}
               tickLine={false}
               axisLine={false}
               ticks={filteredData.map(d => d.date)}
             />
             <YAxis 
-              stroke="#94A3B8"
+              stroke="var(--chart-axis)"
               fontSize={11}
               tickLine={false}
               axisLine={false}
@@ -86,11 +86,11 @@ export const DailySalesChart: React.FC = () => {
             <Area 
               type="monotone" 
               dataKey="value" 
-              stroke="#1473E6" 
+              stroke="var(--chart-line)" 
               strokeWidth={2}
               fill="url(#colorSales)"
               dot={false}
-              activeDot={{ r: 4, strokeWidth: 2, stroke: '#1473E6', fill: '#fff' }}
+              activeDot={{ r: 4, strokeWidth: 2, stroke: 'var(--chart-line)', fill: 'var(--bg-card)' }}
             />
           </AreaChart>
         </ResponsiveContainer>

@@ -100,7 +100,7 @@
 
 .ntf-item.unread {
   border-left: 3px solid var(--color-secondary);
-  background: rgba(20, 115, 230, 0.04);
+  background: rgba(235, 103, 44, 0.04);
 }
 
 .ntf-item-icon {
@@ -116,7 +116,7 @@
 }
 
 .ntf-item-info .ntf-item-icon {
-  background: rgba(20, 115, 230, 0.1);
+  background: var(--color-tint);
   color: var(--color-secondary);
 }
 
